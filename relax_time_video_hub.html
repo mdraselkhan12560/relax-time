@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RELAX TIME — Video Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--tg-theme-bg-color, #0b0e14);
+      color: var(--tg-theme-text-color, #f1f5f9);
+      margin: 0;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+    .glass-bar {
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-surface {
+      background: #141923;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .card-surface:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .toast-enter {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 glass-bar border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-wide text-white truncate">RELAX TIME</h1>
+          <p class="text-[11px] text-slate-400 truncate">@RelaxTimesBot</p>
+        </div>
+      </div>
+
+      <button id="openAddBtn" type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-semibold transition active:scale-95 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        Add Video
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
+
+    <!-- HOME / SAVED VIEW -->
+    <section id="viewCatalog">
+      <!-- Hero Banner -->
+      <div id="heroBanner" class="relative overflow-hidden rounded-2xl p-5 mb-4 border border-sky-400/20 bg-gradient-to-br from-slate-900 via-sky-950/70 to-indigo-950/80 shadow-xl">
+        <div class="relative z-10 flex items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/25 mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Instant Bot Delivery
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-white leading-snug">Watch straight in Telegram</h2>
+            <p class="text-xs text-slate-300/90 mt-1 max-w-md">Watch 2 quick ads to unlock any video for 15 minutes, then @RelaxTimesBot delivers it instantly.</p>
+          </div>
+          <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-400/25 items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative mb-3">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search videos or message ID..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition" />
+      </div>
+
+      <!-- Category Chips -->
+      <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+      <!-- Stats Row -->
+      <div class="flex items-center justify-between text-xs text-slate-400 mb-3 px-0.5">
+        <span id="sectionHeading" class="font-semibold text-slate-200">All Videos</span>
+        <span id="resultCount">0 videos</span>
+      </div>
+
+      <!-- Video Grid -->
+      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden card-surface rounded-2xl p-8 text-center mt-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center mb-3">
+          <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+          </svg>
+        </div>
+        <p id="emptyTitle" class="text-sm font-semibold text-slate-200">No videos found</p>
+        <p id="emptySubtitle" class="text-xs text-slate-400 mt-1">Try another search or tap a different category.</p>
+      </div>
+    </section>
+
+    <!-- SETUP / HOSTING GUIDE VIEW -->
+    <section id="viewGuide" class="hidden space-y-3.5">
+      <div class="card-surface rounded-2xl p-5">
+        <h2 class="text-base font-bold text-white mb-1">Host Free on GitHub Pages</h2>
+        <p class="text-xs text-slate-400 mb-4">Your Mini App is already wired to <span class="text-sky-300 font-semibold">@RelaxTimesBot</span>. Follow these 4 steps to put it online for free:</p>
+
+        <ol class="space-y-3 text-xs text-slate-300 leading-relaxed">
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">1</span>
+            <span>Create a free account on <span class="text-white font-semibold">github.com</span> and click <span class="text-white font-semibold">New repository</span> (set it to <span class="text-white font-semibold">Public</span>).</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">2</span>
+            <span>Upload this file as <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">index.html</code> and commit the changes.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">3</span>
+            <span>Go to <span class="text-white font-semibold">Settings → Pages</span>, pick Branch <span class="text-white font-semibold">main</span> / <span class="text-white font-semibold">/(root)</span>, and click <span class="text-white font-semibold">Save</span>.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">4</span>
+            <span>Copy your new <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">https://...github.io/...</code> URL into <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">MINI_APP_URL</code> in Google Apps Script, then deploy a <span class="text-white font-semibold">New version</span>.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-white mb-1">Connect Your Monetag Zone ID</h3>
+        <p class="text-xs text-slate-400 mb-3">Right now the app runs in <span class="text-amber-300 font-semibold">Demo Ad Mode</span> so you can test the 2-ad unlock flow safely. To earn real revenue:</p>
+        <ol class="space-y-2 text-xs text-slate-300 leading-relaxed">
+          <li class="flex gap-2.5"><span class="text-sky-300 font-bold">1.</span><span>Sign in to <span class="text-white font-semibold">monetag.com</span> and add your GitHub Pages domain.</span></li>
+          <li class="flex gap-2.5"><span class="text-sky-300 font-bold">2.</span><span>Create a <span class="text-white font-semibold">Telegram Mini App → Rewarded Interstitial</span> zone and copy the numeric <span class="text-white font-semibold">Zone ID</span>.</span></li>
+          <li class="flex gap-2.5"><span class="text-sky-300 font-bold">3.</span><span>Paste it into <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">MONETAG_ZONE_ID</code> near the top of the script in <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">index.html</code>.</span></li>
+        </ol>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-bold text-white">Export Video List for GitHub</h3>
+          <button id="copyJsonBtn" type="button"
+            class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition active:scale-95">
+            Copy Code
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">After adding videos with the <span class="text-white font-medium">+ Add Video</span> button, copy this array and replace <code class="text-sky-300">DEFAULT_VIDEOS</code> inside <code class="text-sky-300">index.html</code> so every visitor sees your new videos.</p>
+        <pre id="exportPreview" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-sky-200 overflow-x-auto max-h-56"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Video Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700/80 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Add Channel Video</h3>
+        <button id="closeAddBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="addVideoForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Video Title *</label>
+          <input id="inputTitle" type="text" required placeholder="e.g., Featured Clip #3"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Message ID *</label>
+            <input id="inputMsgId" type="number" min="1" required placeholder="e.g., 3"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Duration</label>
+            <input id="inputDuration" type="text" placeholder="e.g., 05:20"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+          <select id="inputCategory"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="Featured">Featured</option>
+            <option value="Trending">Trending</option>
+            <option value="New">New</option>
+            <option value="Relax">Relax</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Thumbnail Image URL (optional)</label>
+          <input id="inputThumb" type="url" placeholder="https://..."
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <p class="text-[11px] text-slate-400">Saves locally in your browser. Use the <span class="text-sky-300 font-medium">Guide</span> tab to copy the updated list into GitHub.</p>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelAddBtn"
+            class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition active:scale-95">
+            Save Video
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Monetag Rewarded Ad Modal (Demo Fallback until MONETAG_ZONE_ID is set) -->
+  <div id="adModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-3">
+        <span id="adStepBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          Ad 1 of 2
+        </span>
+        <span class="text-[11px] text-slate-400 font-medium">Monetag Preview</span>
+      </div>
+
+      <div class="w-16 h-16 mx-auto my-4 rounded-2xl bg-gradient-to-br from-amber-500/25 to-sky-500/25 border border-amber-400/30 flex items-center justify-center">
+        <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
+        </svg>
+      </div>
+
+      <h3 id="adTitle" class="text-base font-bold text-white">Sponsor Ad Playing...</h3>
+      <p id="adSubtitle" class="text-xs text-slate-400 mt-1">Watch until the timer finishes to earn unlock credit. Closing early will not count.</p>
+
+      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mt-4">
+        <div id="adProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <p id="adCountdownText" class="text-xs font-semibold text-sky-300 mt-2">5s remaining</p>
+
+      <div class="flex gap-2 mt-5">
+        <button type="button" id="adCancelBtn"
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+          Close Early
+        </button>
+        <button type="button" id="adClaimBtn" disabled
+          class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 text-xs font-bold transition">
+          Wait...
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-2 grid grid-cols-3 gap-1">
+      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-sky-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Home</span>
+      </button>
+
+      <button type="button" data-tab="saved" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Saved (<span id="savedCount">0</span>)</span>
+      </button>
+
+      <button type="button" data-tab="guide" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Guide</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 border border-slate-600/80 text-xs font-semibold text-white shadow-2xl whitespace-nowrap"></div>
+
+  <script>
+    // ==================== CONFIG ====================
+    const BOT_USERNAME = "RelaxTimesBot";
+    const REQUIRED_ADS = 2;              // Ads required per video
+    const UNLOCK_MINUTES = 15;           // Keep video unlocked for 15 minutes
+    const MONETAG_ZONE_ID = "";          // Paste your Monetag numeric Zone ID here (e.g. "9123456")
+    const DEMO_AD_SECONDS = 5;           // Preview countdown when MONETAG_ZONE_ID is empty
+
+    // Dynamically load Monetag SDK only when a real numeric Zone ID is configured
+    if (MONETAG_ZONE_ID && /^\d+$/.test(MONETAG_ZONE_ID)) {
+      const sdk = document.createElement("script");
+      sdk.src = "//whephiwums.com/sdk.js";
+      sdk.setAttribute("data-zone", MONETAG_ZONE_ID);
+      sdk.setAttribute("data-sdk", `show_${MONETAG_ZONE_ID}`);
+      document.head.appendChild(sdk);
+    }
+
+    // Edit this array before uploading to GitHub Pages
+    const DEFAULT_VIDEOS = [
+      {
+        messageId: 2,
+        title: "RELAX TIME Video #2",
+        category: "Featured",
+        duration: "HD",
+        thumbnail: "",
+        gradient: "from-sky-600 via-blue-700 to-indigo-900"
+      },
+      {
+        messageId: 3,
+        title: "Sample Video #3 (Edit ID)",
+        category: "Trending",
+        duration: "04:15",
+        thumbnail: "",
+        gradient: "from-purple-600 via-fuchsia-700 to-slate-900"
+      },
+      {
+        messageId: 4,
+        title: "Sample Video #4 (Edit ID)",
+        category: "New",
+        duration: "06:40",
+        thumbnail: "",
+        gradient: "from-emerald-600 via-teal-700 to-slate-900"
+      },
+      {
+        messageId: 5,
+        title: "Sample Video #5 (Edit ID)",
+        category: "Relax",
+        duration: "08:10",
+        thumbnail: "",
+        gradient: "from-amber-600 via-orange-700 to-slate-900"
+      }
+    ];
+
+    const GRADIENTS = [
+      "from-sky-600 via-blue-700 to-indigo-900",
+      "from-purple-600 via-fuchsia-700 to-slate-900",
+      "from-emerald-600 via-teal-700 to-slate-900",
+      "from-amber-600 via-orange-700 to-slate-900",
+      "from-rose-600 via-pink-700 to-slate-900"
+    ];
+
+    // ==================== TELEGRAM WEB APP INIT ====================
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
+
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_VIDEOS = "relax_time_videos_v1";
+    const STORAGE_SAVED = "relax_time_saved_v1";
+    const STORAGE_UNLOCKS = "relax_time_unlocks_v1";
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    let videos = loadJson(STORAGE_VIDEOS, DEFAULT_VIDEOS);
+    let savedIds = loadJson(STORAGE_SAVED, []);
+    let unlocks = loadJson(STORAGE_UNLOCKS, {}); // { [messageId]: { adsWatched: 0..2, unlockedUntil: ms } }
+    let activeTab = "home";
+    let activeCategory = "All";
+    let searchQuery = "";
+    let toastTimer = null;
+    let adCountdownTimer = null;
+    let activeAdVideoId = null;
+    let activeAdResolve = null;
+
+    // ==================== ELEMENTS ====================
+    const viewCatalog = document.getElementById("viewCatalog");
+    const viewGuide = document.getElementById("viewGuide");
+    const heroBanner = document.getElementById("heroBanner");
+    const categoryChips = document.getElementById("categoryChips");
+    const videoGrid = document.getElementById("videoGrid");
+    const emptyState = document.getElementById("emptyState");
+    const emptyTitle = document.getElementById("emptyTitle");
+    const emptySubtitle = document.getElementById("emptySubtitle");
+    const sectionHeading = document.getElementById("sectionHeading");
+    const resultCount = document.getElementById("resultCount");
+    const savedCount = document.getElementById("savedCount");
+    const searchInput = document.getElementById("searchInput");
+    const exportPreview = document.getElementById("exportPreview");
+    const toastEl = document.getElementById("toast");
+
+    const addModal = document.getElementById("addModal");
+    const addVideoForm = document.getElementById("addVideoForm");
+    const openAddBtn = document.getElementById("openAddBtn");
+    const closeAddBtn = document.getElementById("closeAddBtn");
+    const cancelAddBtn = document.getElementById("cancelAddBtn");
+    const copyJsonBtn = document.getElementById("copyJsonBtn");
+    const adModal = document.getElementById("adModal");
+    const adStepBadge = document.getElementById("adStepBadge");
+    const adTitle = document.getElementById("adTitle");
+    const adSubtitle = document.getElementById("adSubtitle");
+    const adProgressBar = document.getElementById("adProgressBar");
+    const adCountdownText = document.getElementById("adCountdownText");
+    const adCancelBtn = document.getElementById("adCancelBtn");
+    const adClaimBtn = document.getElementById("adClaimBtn");
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden", "toast-enter");
+      void toastEl.offsetWidth;
+      toastEl.classList.add("toast-enter");
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getUnlockState(messageId) {
+      const key = String(messageId);
+      const entry = unlocks[key] || { adsWatched: 0, unlockedUntil: 0 };
+      const now = Date.now();
+
+      // If previous 15-minute unlock expired, reset cleanly to 0/2
+      if (entry.unlockedUntil && now >= entry.unlockedUntil) {
+        unlocks[key] = { adsWatched: 0, unlockedUntil: 0 };
+        saveJson(STORAGE_UNLOCKS, unlocks);
+        return unlocks[key];
+      }
+      return entry;
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function isVideoUnlocked(messageId) {
+      const st = getUnlockState(messageId);
+      return Boolean(st.unlockedUntil && Date.now() < st.unlockedUntil);
+    }
+
+    function recordAdCompleted(messageId) {
+      const key = String(messageId);
+      const st = getUnlockState(messageId);
+      const nextCount = Math.min(REQUIRED_ADS, (st.adsWatched || 0) + 1);
+
+      if (nextCount >= REQUIRED_ADS) {
+        unlocks[key] = {
+          adsWatched: REQUIRED_ADS,
+          unlockedUntil: Date.now() + UNLOCK_MINUTES * 60 * 1000
+        };
+        showToast(`Unlocked for ${UNLOCK_MINUTES} minutes!`);
+      } else {
+        unlocks[key] = {
+          adsWatched: nextCount,
+          unlockedUntil: 0
+        };
+        showToast(`Ad ${nextCount}/${REQUIRED_ADS} done! Watch ${REQUIRED_ADS - nextCount} more.`);
+      }
+      saveJson(STORAGE_UNLOCKS, unlocks);
+      renderGrid();
+    }
+
+    function clearAdTimer() {
+      if (adCountdownTimer) {
+        clearInterval(adCountdownTimer);
+        adCountdownTimer = null;
+      }
+    }
+
+    function closeAdModal(completed) {
+      clearAdTimer();
+      adModal.classList.add("hidden");
+      const resolver = activeAdResolve;
+      activeAdResolve = null;
+      activeAdVideoId = null;
+      if (resolver) resolver(Boolean(completed));
+    }
+
+    function runDemoAdModal(messageId, stepNumber) {
+      return new Promise((resolve) => {
+        clearAdTimer();
+        activeAdVideoId = messageId;
+        activeAdResolve = resolve;
+
+        adStepBadge.textContent = `Ad ${stepNumber} of ${REQUIRED_ADS}`;
+        adTitle.textContent = stepNumber === REQUIRED_ADS ? "Final Ad Playing..." : "Sponsor Ad Playing...";
+        adSubtitle.textContent = "Watch until the timer finishes to unlock. Closing early won't count.";
+        adProgressBar.style.width = "0%";
+        adClaimBtn.disabled = true;
+        adClaimBtn.textContent = `Wait (${DEMO_AD_SECONDS}s)`;
+        adCountdownText.textContent = `${DEMO_AD_SECONDS}s remaining`;
+        adModal.classList.remove("hidden");
+
+        let remaining = DEMO_AD_SECONDS;
+        adCountdownTimer = setInterval(() => {
+          remaining -= 1;
+          const pct = Math.min(100, Math.round(((DEMO_AD_SECONDS - remaining) / DEMO_AD_SECONDS) * 100));
+          adProgressBar.style.width = `${pct}%`;
+
+          if (remaining <= 0) {
+            clearAdTimer();
+            adCountdownText.textContent = "Reward ready!";
+            adClaimBtn.disabled = false;
+            adClaimBtn.textContent = stepNumber === REQUIRED_ADS ? "Unlock Video" : "Claim 1/2 Credit";
+          } else {
+            adCountdownText.textContent = `${remaining}s remaining`;
+            adClaimBtn.textContent = `Wait (${remaining}s)`;
+          }
+        }, 1000);
+      });
+    }
+
+    async function showMonetagRewardedAd(messageId, stepNumber) {
+      const sdkFnName = MONETAG_ZONE_ID ? `show_${MONETAG_ZONE_ID}` : "";
+      if (sdkFnName && typeof window[sdkFnName] === "function") {
+        try {
+          await window[sdkFnName]();
+          return true;
+        } catch (err) {
+          showToast("Ad was closed early or failed to load");
+          return false;
+        }
+      }
+      // Fallback preview modal until real Monetag Zone ID is connected
+      return await runDemoAdModal(messageId, stepNumber);
+    }
+
+    async function handleWatchButtonClick(messageId) {
+      if (isVideoUnlocked(messageId)) {
+        openVideoInBot(messageId);
+        return;
+      }
+
+      const st = getUnlockState(messageId);
+      const nextStep = (st.adsWatched || 0) + 1;
+      const ok = await showMonetagRewardedAd(messageId, nextStep);
+      if (ok) {
+        recordAdCompleted(messageId);
+      } else {
+        showToast("Finish the ad to earn unlock credit");
+      }
+    }
+
+    function openVideoInBot(messageId) {
+      const url = `https://t.me/${BOT_USERNAME}?start=${messageId}`;
+      if (tg && typeof tg.openTelegramLink === "function" && tg.initData) {
+        tg.openTelegramLink(url);
+        setTimeout(() => {
+          try { tg.close(); } catch (e) {}
+        }, 250);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+        showToast(`Opening @${BOT_USERNAME} (Video #${messageId})`);
+      }
+    }
+
+    function toggleSaved(messageId) {
+      const idx = savedIds.indexOf(messageId);
+      if (idx >= 0) {
+        savedIds.splice(idx, 1);
+        showToast("Removed from Saved");
+      } else {
+        savedIds.push(messageId);
+        showToast("Saved for later");
+      }
+      saveJson(STORAGE_SAVED, savedIds);
+      render();
+    }
+
+    function getCategories() {
+      const cats = new Set(["All"]);
+      videos.forEach((v) => {
+        if (v.category) cats.add(v.category);
+      });
+      return Array.from(cats);
+    }
+
+    function getFilteredVideos() {
+      let list = activeTab === "saved"
+        ? videos.filter((v) => savedIds.includes(v.messageId))
+        : videos;
+
+      if (activeCategory !== "All") {
+        list = list.filter((v) => v.category === activeCategory);
+      }
+
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.trim().toLowerCase();
+        list = list.filter((v) =>
+          v.title.toLowerCase().includes(q) ||
+          (v.category || "").toLowerCase().includes(q) ||
+          String(v.messageId).includes(q)
+        );
+      }
+
+      return list;
+    }
+
+    // ==================== RENDER ====================
+    function renderCategories() {
+      const cats = getCategories();
+      if (!cats.includes(activeCategory)) activeCategory = "All";
+
+      categoryChips.innerHTML = cats.map((cat) => {
+        const active = cat === activeCategory;
+        return `<button type="button" data-cat="${escapeHtml(cat)}"
+          class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
+            active
+              ? "bg-sky-500 text-slate-950 shadow shadow-sky-500/25"
+              : "bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700/60"
+          }">${escapeHtml(cat)}</button>`;
+      }).join("");
+
+      categoryChips.querySelectorAll(".cat-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.getAttribute("data-cat");
+          render();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const filtered = getFilteredVideos();
+      savedCount.textContent = String(savedIds.length);
+      resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "video" : "videos"}`;
+      sectionHeading.textContent = activeTab === "saved"
+        ? "Saved Videos"
+        : activeCategory === "All" ? "All Videos" : activeCategory;
+
+      heroBanner.classList.toggle("hidden", activeTab === "saved");
+
+      if (filtered.length === 0) {
+        videoGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        if (activeTab === "saved") {
+          emptyTitle.textContent = "No saved videos yet";
+          emptySubtitle.textContent = "Tap the bookmark icon on any video to save it here.";
+        } else {
+          emptyTitle.textContent = "No matching videos";
+          emptySubtitle.textContent = "Try a different keyword or add a new video.";
+        }
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      videoGrid.innerHTML = filtered.map((v, i) => {
+        const isSaved = savedIds.includes(v.messageId);
+        const grad = v.gradient || GRADIENTS[i % GRADIENTS.length];
+        const hasThumb = v.thumbnail && /^https?:\/\//i.test(v.thumbnail);
+
+        const mediaHtml = hasThumb
+          ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" loading="lazy" />`
+          : `<div class="w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
+               <div class="w-12 h-12 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-lg">
+                 <svg class="w-6 h-6 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                   <path d="M8 5.14v14l11-7-11-7z"/>
+                 </svg>
+               </div>
+             </div>`;
+
+        const st = getUnlockState(v.messageId);
+        const unlocked = Boolean(st.unlockedUntil && Date.now() < st.unlockedUntil);
+        const remMs = unlocked ? st.unlockedUntil - Date.now() : 0;
+        const badgeHtml = unlocked
+          ? `<span data-timer="${v.messageId}" class="unlock-timer absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/90 text-slate-950 shadow">Unlocked ${formatRemaining(remMs)}</span>`
+          : `<span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 text-amber-300 border border-amber-400/25">${st.adsWatched}/${REQUIRED_ADS} Ads</span>`;
+
+        const actionBtnHtml = unlocked
+          ? `<button type="button" data-watch="${v.messageId}"
+               class="watch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition active:scale-95 shrink-0">
+               <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                 <path d="M8 5.14v14l11-7-11-7z"/>
+               </svg>
+               Watch Now
+             </button>`
+          : `<button type="button" data-watch="${v.messageId}"
+               class="watch-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition active:scale-95 shrink-0">
+               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+               </svg>
+               Unlock (${st.adsWatched}/${REQUIRED_ADS})
+             </button>`;
+
+        return `
+          <article class="card-surface rounded-2xl overflow-hidden transition flex flex-col">
+            <div class="relative aspect-video overflow-hidden bg-slate-900">
+              ${mediaHtml}
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/60 backdrop-blur-sm text-sky-300 border border-white/10">
+                ID #${v.messageId}
+              </span>
+              ${badgeHtml}
+              ${v.duration ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/70 text-white">${escapeHtml(v.duration)}</span>` : ""}
+              <button type="button" data-save="${v.messageId}" aria-label="Save video"
+                class="save-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? "text-amber-400" : "text-white/80"}">
+                <svg class="w-4 h-4" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="p-3.5 flex items-center justify-between gap-2.5 mt-auto">
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold text-white truncate">${escapeHtml(v.title)}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.category || "Video")}</p>
+              </div>
+              ${actionBtnHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      videoGrid.querySelectorAll(".watch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleWatchButtonClick(parseInt(btn.getAttribute("data-watch"), 10));
+        });
+      });
+
+      videoGrid.querySelectorAll(".save-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleSaved(parseInt(btn.getAttribute("data-save"), 10));
+        });
+      });
+    }
+
+    function renderExport() {
+      exportPreview.textContent = `const DEFAULT_VIDEOS = ${JSON.stringify(videos, null, 2)};`;
+    }
+
+    function renderNav() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const isActive = btn.getAttribute("data-tab") === activeTab;
+        btn.classList.toggle("text-sky-400", isActive);
+        btn.classList.toggle("text-slate-400", !isActive);
+      });
+    }
+
+    function render() {
+      renderNav();
+      if (activeTab === "guide") {
+        viewCatalog.classList.add("hidden");
+        viewGuide.classList.remove("hidden");
+        renderExport();
+      } else {
+        viewGuide.classList.add("hidden");
+        viewCatalog.classList.remove("hidden");
+        renderCategories();
+        renderGrid();
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.getAttribute("data-tab");
+        render();
+      });
+    });
+
+    function openModal() {
+      addModal.classList.remove("hidden");
+      document.getElementById("inputTitle").focus();
+    }
+
+    function closeModal() {
+      addModal.classList.add("hidden");
+      addVideoForm.reset();
+    }
+
+    openAddBtn.addEventListener("click", openModal);
+    closeAddBtn.addEventListener("click", closeModal);
+    cancelAddBtn.addEventListener("click", closeModal);
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) closeModal();
+    });
+
+    addVideoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("inputTitle").value.trim();
+      const messageId = parseInt(document.getElementById("inputMsgId").value, 10);
+      const duration = document.getElementById("inputDuration").value.trim();
+      const category = document.getElementById("inputCategory").value;
+      const thumbnail = document.getElementById("inputThumb").value.trim();
+
+      if (!title || isNaN(messageId) || messageId <= 0) {
+        showToast("Please enter a valid title and ID");
+        return;
+      }
+
+      if (videos.some((v) => v.messageId === messageId)) {
+        showToast(`Message ID #${messageId} already exists`);
+        return;
+      }
+
+      videos.unshift({
+        messageId,
+        title,
+        category,
+        duration,
+        thumbnail,
+        gradient: GRADIENTS[videos.length % GRADIENTS.length]
+      });
+
+      saveJson(STORAGE_VIDEOS, videos);
+      activeTab = "home";
+      activeCategory = "All";
+      closeModal();
+      render();
+      showToast(`Added Video #${messageId}`);
+    });
+
+    copyJsonBtn.addEventListener("click", () => {
+      const text = exportPreview.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Copied! Paste into index.html"))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied! Paste into index.html");
+      } catch (e) {
+        showToast("Select the text and copy manually");
+      }
+      document.body.removeChild(ta);
+    }
+
+    adCancelBtn.addEventListener("click", () => closeAdModal(false));
+    adClaimBtn.addEventListener("click", () => {
+      if (!adClaimBtn.disabled) closeAdModal(true);
+    });
+
+    // Live countdown ticker for unlocked 15-minute badges
+    setInterval(() => {
+      const timers = document.querySelectorAll(".unlock-timer");
+      let needsRerender = false;
+      timers.forEach((el) => {
+        const msgId = el.getAttribute("data-timer");
+        const entry = unlocks[String(msgId)];
+        if (!entry || !entry.unlockedUntil || Date.now() >= entry.unlockedUntil) {
+          needsRerender = true;
+        } else {
+          el.textContent = `Unlocked ${formatRemaining(entry.unlockedUntil - Date.now())}`;
+        }
+      });
+      if (needsRerender) renderGrid();
+    }, 1000);
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
