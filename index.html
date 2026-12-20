@@ -40,6 +40,102 @@
       from { opacity: 0; transform: translate(-50%, 14px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+    .card-surface {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-surface:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -10px rgba(56, 189, 248, 0.28);
+    }
+    .card-enter {
+      opacity: 0;
+      animation: cardSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hero-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-sheen::after {
+      content: "";
+      position: absolute;
+      inset: -40% -60%;
+      background: linear-gradient(115deg, transparent 35%, rgba(56, 189, 248, 0.14) 50%, transparent 65%);
+      animation: sheenSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-45%); }
+      55%, 100% { transform: translateX(45%); }
+    }
+    .img-shimmer {
+      background: linear-gradient(90deg, #141923 25%, #1e2636 50%, #141923 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .unlock-pop {
+      animation: unlockPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes unlockPop {
+      0% { transform: scale(0.86); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 22px 4px rgba(16, 185, 129, 0.45); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .watch-pulse {
+      animation: watchGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes watchGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 14px 2px rgba(16, 185, 129, 0.32); }
+    }
+    .modal-sheet {
+      animation: modalSheetIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes modalSheetIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .nav-btn {
+      position: relative;
+    }
+    .nav-btn.nav-active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 25%;
+      right: 25%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      animation: navPillIn 0.22s ease-out forwards;
+    }
+    @keyframes navPillIn {
+      from { transform: scaleX(0.3); opacity: 0; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .confetti-dot {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFly 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes confettiFly {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-500/30">
@@ -47,7 +143,7 @@
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 glass-bar border-b border-slate-800/80">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div id="brandLogoTap" class="flex items-center gap-2.5 min-w-0 select-none cursor-pointer">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 5.14v14l11-7-11-7z"/>
@@ -60,7 +156,7 @@
       </div>
 
       <button id="openAddBtn" type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-semibold transition active:scale-95 shrink-0">
+        class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-semibold transition active:scale-95 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
@@ -75,7 +171,7 @@
     <!-- HOME / SAVED VIEW -->
     <section id="viewCatalog">
       <!-- Hero Banner -->
-      <div id="heroBanner" class="relative overflow-hidden rounded-2xl p-5 mb-4 border border-sky-400/20 bg-gradient-to-br from-slate-900 via-sky-950/70 to-indigo-950/80 shadow-xl">
+      <div id="heroBanner" class="hero-sheen relative overflow-hidden rounded-2xl p-5 mb-4 border border-sky-400/20 bg-gradient-to-br from-slate-900 via-sky-950/70 to-indigo-950/80 shadow-xl">
         <div class="relative z-10 flex items-center justify-between gap-4">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/25 mb-2">
@@ -105,6 +201,18 @@
       <!-- Category Chips -->
       <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
 
+      <!-- Ready to Watch Strip (Active 15-min Unlocks) -->
+      <div id="readyStrip" class="hidden mb-4">
+        <div class="flex items-center justify-between mb-2 px-0.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Ready to Watch
+          </span>
+          <span id="readyCount" class="text-[11px] text-emerald-400/80 font-medium"></span>
+        </div>
+        <div id="readyStripList" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
       <!-- Stats Row -->
       <div class="flex items-center justify-between text-xs text-slate-400 mb-3 px-0.5">
         <span id="sectionHeading" class="font-semibold text-slate-200">All Videos</span>
@@ -126,8 +234,18 @@
       </div>
     </section>
 
-    <!-- SETUP / HOSTING GUIDE VIEW -->
+    <!-- SETUP / HOSTING GUIDE VIEW (ADMIN ONLY) -->
     <section id="viewGuide" class="hidden space-y-3.5">
+      <div class="card-surface rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-emerald-300">Admin Mode Active</p>
+          <p id="adminIdDisplay" class="text-[11px] text-slate-400 truncate mt-0.5">Normal users only see Home & Saved.</p>
+        </div>
+        <button id="lockAdminBtn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
+          Exit Admin
+        </button>
+      </div>
       <div class="card-surface rounded-2xl p-5">
         <h2 class="text-base font-bold text-white mb-1">Host Free on GitHub Pages</h2>
         <p class="text-xs text-slate-400 mb-4">Your Mini App is already wired to <span class="text-sky-300 font-semibold">@RelaxTimesBot</span>. Follow these 4 steps to put it online for free:</p>
@@ -179,9 +297,9 @@
 
   <!-- Add Video Modal -->
   <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700/80 p-5 shadow-2xl">
+    <div class="modal-sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700/80 p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-white">Add Channel Video</h3>
+        <h3 id="modalTitle" class="text-base font-bold text-white">Add Channel Video</h3>
         <button id="closeAddBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white" aria-label="Close modal">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -224,6 +342,11 @@
           <label class="block text-xs font-medium text-slate-300 mb-1">Thumbnail Image URL (optional)</label>
           <input id="inputThumb" type="url" placeholder="https://..."
             class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          <div id="thumbPreviewWrap" class="hidden mt-2 relative aspect-video rounded-xl overflow-hidden border border-slate-700 bg-slate-950 img-shimmer">
+            <img id="thumbPreviewImg" alt="Thumbnail preview" class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-semibold text-sky-300">Live Preview</span>
+          </div>
+          <p id="thumbPreviewError" class="hidden mt-1 text-[11px] text-rose-400">Image URL could not load — gradient cover will be used.</p>
         </div>
 
         <p class="text-[11px] text-slate-400">Saves locally in your browser. Use the <span class="text-sky-300 font-medium">Guide</span> tab to copy the updated list into GitHub.</p>
@@ -233,7 +356,7 @@
             class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
             Cancel
           </button>
-          <button type="submit"
+          <button type="submit" id="saveVideoSubmitBtn"
             class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition active:scale-95">
             Save Video
           </button>
@@ -244,7 +367,7 @@
 
   <!-- Monetag Rewarded Ad Modal (Demo Fallback until MONETAG_ZONE_ID is set) -->
   <div id="adModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-center">
+    <div class="modal-sheet w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-center">
       <div class="flex items-center justify-between mb-3">
         <span id="adStepBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
           Ad 1 of 2
@@ -279,9 +402,49 @@
     </div>
   </div>
 
+  <!-- Delete Confirm Modal (Admin Only) -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="modal-sheet w-full max-w-xs rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-center">
+      <h3 class="text-base font-bold text-white">Delete Video?</h3>
+      <p id="deleteModalText" class="text-xs text-slate-400 mt-1.5">This removes the video from your list.</p>
+      <div class="flex gap-2 mt-5">
+        <button type="button" id="cancelDeleteBtn"
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+          Cancel
+        </button>
+        <button type="button" id="confirmDeleteBtn"
+          class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Unlock Modal (5-tap RELAX TIME logo) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="modal-sheet w-full max-w-xs rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-white text-center">Admin Access</h3>
+      <p class="text-[11px] text-slate-400 text-center mt-1">Enter your Admin PIN to manage videos.</p>
+      <form id="pinForm" class="mt-4 space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white text-center tracking-widest focus:outline-none focus:border-sky-400" />
+        <div class="flex gap-2">
+          <button type="button" id="cancelPinBtn"
+            class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-slate-800/80">
-    <div class="max-w-3xl mx-auto px-4 py-2 grid grid-cols-3 gap-1">
+    <div id="bottomNavGrid" class="max-w-3xl mx-auto px-4 py-2 grid grid-cols-2 gap-1">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-sky-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/>
@@ -296,7 +459,7 @@
         <span class="text-[11px] font-semibold">Saved (<span id="savedCount">0</span>)</span>
       </button>
 
-      <button type="button" data-tab="guide" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+      <button type="button" id="guideNavBtn" data-tab="guide" class="hidden nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
         </svg>
@@ -304,6 +467,23 @@
       </button>
     </div>
   </nav>
+
+  <!-- Retry Ad Modal (Shown if Monetag fails to load) -->
+  <div id="retryAdModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="modal-sheet w-full max-w-xs rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+        </svg>
+      </div>
+      <h3 class="text-sm font-bold text-white">Ad Couldn't Load</h3>
+      <p class="text-xs text-slate-400 mt-1">The sponsor ad was closed early or your connection dropped. Tap retry to earn credit.</p>
+      <div class="flex gap-2 mt-4">
+        <button type="button" id="retryCancelBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Close</button>
+        <button type="button" id="retryNowBtn" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Retry Ad</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 border border-slate-600/80 text-xs font-semibold text-white shadow-2xl whitespace-nowrap"></div>
@@ -315,6 +495,13 @@
     const UNLOCK_MINUTES = 15;           // Keep video unlocked for 15 minutes
     const MONETAG_ZONE_ID = "";          // Paste your Monetag numeric Zone ID here (e.g. "9123456")
     const DEMO_AD_SECONDS = 5;           // Preview countdown when MONETAG_ZONE_ID is empty
+
+    // ==================== ADMIN SECURITY ====================
+    // Add your numeric Telegram User ID here (get it from @userinfobot)
+    const ADMIN_USER_IDS = [];
+    // Backup PIN for unlocking Admin Mode (tap the "RELAX TIME" logo 5 times)
+    // Change this PIN before uploading to GitHub!
+    const ADMIN_PIN = "1234";
 
     // Dynamically load Monetag SDK only when a real numeric Zone ID is configured
     if (MONETAG_ZONE_ID && /^\d+$/.test(MONETAG_ZONE_ID)) {
@@ -382,6 +569,7 @@
     const STORAGE_VIDEOS = "relax_time_videos_v1";
     const STORAGE_SAVED = "relax_time_saved_v1";
     const STORAGE_UNLOCKS = "relax_time_unlocks_v1";
+    const STORAGE_ADMIN = "relax_time_admin_v1";
 
     function loadJson(key, fallback) {
       try {
@@ -408,6 +596,24 @@
     let adCountdownTimer = null;
     let activeAdVideoId = null;
     let activeAdResolve = null;
+    let editingMessageId = null;
+    let pendingDeleteId = null;
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    function getTelegramUserId() {
+      try {
+        return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const currentTgUserId = getTelegramUserId();
+    let isAdmin = Boolean(
+      (currentTgUserId && ADMIN_USER_IDS.includes(Number(currentTgUserId))) ||
+      loadJson(STORAGE_ADMIN, false)
+    );
 
     // ==================== ELEMENTS ====================
     const viewCatalog = document.getElementById("viewCatalog");
@@ -424,6 +630,18 @@
     const searchInput = document.getElementById("searchInput");
     const exportPreview = document.getElementById("exportPreview");
     const toastEl = document.getElementById("toast");
+    const readyStrip = document.getElementById("readyStrip");
+    const readyStripList = document.getElementById("readyStripList");
+    const readyCount = document.getElementById("readyCount");
+    const inputThumb = document.getElementById("inputThumb");
+    const thumbPreviewWrap = document.getElementById("thumbPreviewWrap");
+    const thumbPreviewImg = document.getElementById("thumbPreviewImg");
+    const thumbPreviewError = document.getElementById("thumbPreviewError");
+    const retryAdModal = document.getElementById("retryAdModal");
+    const retryCancelBtn = document.getElementById("retryCancelBtn");
+    const retryNowBtn = document.getElementById("retryNowBtn");
+    let retryTargetId = null;
+    let recentlyUnlockedId = null;
 
     const addModal = document.getElementById("addModal");
     const addVideoForm = document.getElementById("addVideoForm");
@@ -439,8 +657,54 @@
     const adCountdownText = document.getElementById("adCountdownText");
     const adCancelBtn = document.getElementById("adCancelBtn");
     const adClaimBtn = document.getElementById("adClaimBtn");
+    const brandLogoTap = document.getElementById("brandLogoTap");
+    const bottomNavGrid = document.getElementById("bottomNavGrid");
+    const guideNavBtn = document.getElementById("guideNavBtn");
+    const adminIdDisplay = document.getElementById("adminIdDisplay");
+    const lockAdminBtn = document.getElementById("lockAdminBtn");
+    const modalTitle = document.getElementById("modalTitle");
+    const saveVideoSubmitBtn = document.getElementById("saveVideoSubmitBtn");
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteModalText = document.getElementById("deleteModalText");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const pinModal = document.getElementById("pinModal");
+    const pinForm = document.getElementById("pinForm");
+    const pinInput = document.getElementById("pinInput");
+    const cancelPinBtn = document.getElementById("cancelPinBtn");
 
     // ==================== HELPERS ====================
+    function haptic(kind = "light") {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (kind === "success" || kind === "warning" || kind === "error") {
+          tg.HapticFeedback.notificationOccurred(kind);
+        } else {
+          tg.HapticFeedback.impactOccurred(kind);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const colors = ["#34d399", "#38bdf8", "#fbbf24", "#a78bfa", "#f472b6"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      for (let i = 0; i < 20; i++) {
+        const dot = document.createElement("span");
+        dot.className = "confetti-dot";
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
+        const dist = 70 + Math.random() * 110;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
+        dot.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist - 40)}px`);
+        dot.style.setProperty("--rot", `${Math.round(Math.random() * 480 - 240)}deg`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 900);
+      }
+    }
+
     function showToast(msg) {
       if (toastTimer) clearTimeout(toastTimer);
       toastEl.textContent = msg;
@@ -497,12 +761,17 @@
           adsWatched: REQUIRED_ADS,
           unlockedUntil: Date.now() + UNLOCK_MINUTES * 60 * 1000
         };
+        recentlyUnlockedId = messageId;
+        haptic("success");
+        launchConfetti();
         showToast(`Unlocked for ${UNLOCK_MINUTES} minutes!`);
+        setTimeout(() => { recentlyUnlockedId = null; }, 1200);
       } else {
         unlocks[key] = {
           adsWatched: nextCount,
           unlockedUntil: 0
         };
+        haptic("medium");
         showToast(`Ad ${nextCount}/${REQUIRED_ADS} done! Watch ${REQUIRED_ADS - nextCount} more.`);
       }
       saveJson(STORAGE_UNLOCKS, unlocks);
@@ -586,7 +855,9 @@
       if (ok) {
         recordAdCompleted(messageId);
       } else {
-        showToast("Finish the ad to earn unlock credit");
+        haptic("warning");
+        retryTargetId = messageId;
+        retryAdModal.classList.remove("hidden");
       }
     }
 
@@ -662,6 +933,7 @@
 
       categoryChips.querySelectorAll(".cat-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
+          haptic("light");
           activeCategory = btn.getAttribute("data-cat");
           render();
         });
@@ -697,15 +969,19 @@
         const grad = v.gradient || GRADIENTS[i % GRADIENTS.length];
         const hasThumb = v.thumbnail && /^https?:\/\//i.test(v.thumbnail);
 
-        const mediaHtml = hasThumb
-          ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" loading="lazy" />`
-          : `<div class="w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
+        const fallbackCover = `<div class="w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
                <div class="w-12 h-12 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-lg">
                  <svg class="w-6 h-6 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                    <path d="M8 5.14v14l11-7-11-7z"/>
                  </svg>
                </div>
              </div>`;
+        const mediaHtml = hasThumb
+          ? `<div class="thumb-shell w-full h-full img-shimmer relative">
+               <img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}" class="thumb-img w-full h-full object-cover opacity-0 transition-opacity duration-300" loading="lazy" />
+               <div class="thumb-fallback hidden absolute inset-0">${fallbackCover}</div>
+             </div>`
+          : fallbackCover;
 
         const st = getUnlockState(v.messageId);
         const unlocked = Boolean(st.unlockedUntil && Date.now() < st.unlockedUntil);
@@ -714,9 +990,17 @@
           ? `<span data-timer="${v.messageId}" class="unlock-timer absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/90 text-slate-950 shadow">Unlocked ${formatRemaining(remMs)}</span>`
           : `<span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 text-amber-300 border border-amber-400/25">${st.adsWatched}/${REQUIRED_ADS} Ads</span>`;
 
+        const isJustUnlocked = recentlyUnlockedId === v.messageId;
+        const progressDots = `<div class="flex items-center gap-1 mt-1.5" aria-label="Unlock progress">
+          ${Array.from({ length: REQUIRED_ADS }).map((_, stepIdx) => {
+            const filled = unlocked || stepIdx < st.adsWatched;
+            return `<span class="h-1.5 w-6 rounded-full transition-all duration-300 ${filled ? (unlocked ? "bg-emerald-400" : "bg-amber-400") : "bg-slate-700"}"></span>`;
+          }).join("")}
+        </div>`;
+
         const actionBtnHtml = unlocked
           ? `<button type="button" data-watch="${v.messageId}"
-               class="watch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition active:scale-95 shrink-0">
+               class="watch-btn ${isJustUnlocked ? "unlock-pop" : "watch-pulse"} inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition active:scale-95 shrink-0">
                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                  <path d="M8 5.14v14l11-7-11-7z"/>
                </svg>
@@ -731,7 +1015,7 @@
              </button>`;
 
         return `
-          <article class="card-surface rounded-2xl overflow-hidden transition flex flex-col">
+          <article class="card-surface card-enter rounded-2xl overflow-hidden flex flex-col" style="animation-delay:${Math.min(i * 55, 330)}ms">
             <div class="relative aspect-video overflow-hidden bg-slate-900">
               ${mediaHtml}
               <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/60 backdrop-blur-sm text-sky-300 border border-white/10">
@@ -739,18 +1023,42 @@
               </span>
               ${badgeHtml}
               ${v.duration ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/70 text-white">${escapeHtml(v.duration)}</span>` : ""}
-              <button type="button" data-save="${v.messageId}" aria-label="Save video"
-                class="save-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? "text-amber-400" : "text-white/80"}">
-                <svg class="w-4 h-4" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
-                </svg>
-              </button>
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                ${isAdmin ? `
+                  <button type="button" data-move-up="${v.messageId}" aria-label="Move up"
+                    class="move-up-btn w-7 h-8 rounded-lg bg-black/60 hover:bg-slate-600/90 backdrop-blur-sm flex items-center justify-center text-white/90 transition ${i === 0 ? "opacity-35 pointer-events-none" : ""}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
+                  </button>
+                  <button type="button" data-move-down="${v.messageId}" aria-label="Move down"
+                    class="move-down-btn w-7 h-8 rounded-lg bg-black/60 hover:bg-slate-600/90 backdrop-blur-sm flex items-center justify-center text-white/90 transition ${i === filtered.length - 1 ? "opacity-35 pointer-events-none" : ""}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                  </button>
+                  <button type="button" data-edit="${v.messageId}" aria-label="Edit video"
+                    class="edit-btn w-8 h-8 rounded-lg bg-black/60 hover:bg-sky-500/80 backdrop-blur-sm flex items-center justify-center text-white transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                    </svg>
+                  </button>
+                  <button type="button" data-delete="${v.messageId}" aria-label="Delete video"
+                    class="delete-btn w-8 h-8 rounded-lg bg-black/60 hover:bg-rose-500/80 backdrop-blur-sm flex items-center justify-center text-white transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                    </svg>
+                  </button>
+                ` : ""}
+                <button type="button" data-save="${v.messageId}" aria-label="Save video"
+                  class="save-btn w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center transition ${isSaved ? "text-amber-400" : "text-white/80"}">
+                  <svg class="w-4 h-4" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div class="p-3.5 flex items-center justify-between gap-2.5 mt-auto">
               <div class="min-w-0">
                 <h3 class="text-sm font-semibold text-white truncate">${escapeHtml(v.title)}</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.category || "Video")}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.category || "Video")}</p>${progressDots}
               </div>
               ${actionBtnHtml}
             </div>
@@ -766,26 +1074,138 @@
 
       videoGrid.querySelectorAll(".save-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          haptic("light");
           toggleSaved(parseInt(btn.getAttribute("data-save"), 10));
         });
       });
+
+      videoGrid.querySelectorAll(".edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openEditModal(parseInt(btn.getAttribute("data-edit"), 10));
+        });
+      });
+
+      videoGrid.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openDeleteModal(parseInt(btn.getAttribute("data-delete"), 10));
+        });
+      });
+
+      videoGrid.querySelectorAll(".move-up-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          moveVideo(parseInt(btn.getAttribute("data-move-up"), 10), -1);
+        });
+      });
+
+      videoGrid.querySelectorAll(".move-down-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          moveVideo(parseInt(btn.getAttribute("data-move-down"), 10), 1);
+        });
+      });
+
+      // Fade in loaded thumbnails, remove shimmer, or fall back cleanly on broken URLs
+      videoGrid.querySelectorAll(".thumb-img").forEach((img) => {
+        const shell = img.closest(".thumb-shell");
+        const fallback = shell ? shell.querySelector(".thumb-fallback") : null;
+        const onLoaded = () => {
+          img.classList.remove("opacity-0");
+          if (shell) shell.classList.remove("img-shimmer");
+        };
+        const onError = () => {
+          img.classList.add("hidden");
+          if (shell) shell.classList.remove("img-shimmer");
+          if (fallback) fallback.classList.remove("hidden");
+        };
+        if (img.complete && img.naturalWidth > 0) onLoaded();
+        else if (img.complete) onError();
+        else {
+          img.addEventListener("load", onLoaded, { once: true });
+          img.addEventListener("error", onError, { once: true });
+        }
+      });
+
+      renderReadyStrip();
     }
 
     function renderExport() {
       exportPreview.textContent = `const DEFAULT_VIDEOS = ${JSON.stringify(videos, null, 2)};`;
     }
 
+    function renderAdminVisibility() {
+      openAddBtn.classList.toggle("hidden", !isAdmin);
+      guideNavBtn.classList.toggle("hidden", !isAdmin);
+      bottomNavGrid.classList.toggle("grid-cols-3", isAdmin);
+      bottomNavGrid.classList.toggle("grid-cols-2", !isAdmin);
+      if (isAdmin && adminIdDisplay) {
+        adminIdDisplay.textContent = currentTgUserId
+          ? `Your Telegram ID: ${currentTgUserId} (Add to ADMIN_USER_IDS)`
+          : "Normal users only see Home & Saved.";
+      }
+      if (!isAdmin && activeTab === "guide") {
+        activeTab = "home";
+      }
+    }
+
+    function moveVideo(messageId, dir) {
+      if (!isAdmin) return;
+      const idx = videos.findIndex((v) => v.messageId === messageId);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= videos.length) return;
+      const temp = videos[idx];
+      videos[idx] = videos[target];
+      videos[target] = temp;
+      saveJson(STORAGE_VIDEOS, videos);
+      haptic("light");
+      renderGrid();
+    }
+
+    function renderReadyStrip() {
+      if (activeTab === "saved" || activeTab === "guide") {
+        readyStrip.classList.add("hidden");
+        return;
+      }
+      const unlockedList = videos.filter((v) => isVideoUnlocked(v.messageId));
+      if (unlockedList.length === 0) {
+        readyStrip.classList.add("hidden");
+        return;
+      }
+      readyStrip.classList.remove("hidden");
+      readyCount.textContent = `${unlockedList.length} active`;
+      readyStripList.innerHTML = unlockedList.map((v) => {
+        const st = getUnlockState(v.messageId);
+        const rem = formatRemaining(st.unlockedUntil - Date.now());
+        return `<button type="button" data-ready-watch="${v.messageId}"
+          class="ready-pill shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-400/35 text-left transition active:scale-95">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          </span>
+          <span class="min-w-0 max-w-[140px]">
+            <span class="block text-xs font-semibold text-white truncate">${escapeHtml(v.title)}</span>
+            <span data-timer="${v.messageId}" class="unlock-timer block text-[10px] font-bold text-emerald-300">${rem} left</span>
+          </span>
+        </button>`;
+      }).join("");
+      readyStripList.querySelectorAll(".ready-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          haptic("medium");
+          openVideoInBot(parseInt(btn.getAttribute("data-ready-watch"), 10));
+        });
+      });
+    }
+
     function renderNav() {
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         const isActive = btn.getAttribute("data-tab") === activeTab;
         btn.classList.toggle("text-sky-400", isActive);
+        btn.classList.toggle("nav-active", isActive);
         btn.classList.toggle("text-slate-400", !isActive);
       });
     }
 
     function render() {
+      renderAdminVisibility();
       renderNav();
-      if (activeTab === "guide") {
+      if (activeTab === "guide" && isAdmin) {
         viewCatalog.classList.add("hidden");
         viewGuide.classList.remove("hidden");
         renderExport();
@@ -811,13 +1231,49 @@
     });
 
     function openModal() {
+      if (!isAdmin) return;
+      editingMessageId = null;
+      modalTitle.textContent = "Add Channel Video";
+      saveVideoSubmitBtn.textContent = "Save Video";
+      addVideoForm.reset();
+      addModal.classList.remove("hidden");
+      document.getElementById("inputTitle").focus();
+    }
+
+    function openEditModal(messageId) {
+      if (!isAdmin) return;
+      const video = videos.find((v) => v.messageId === messageId);
+      if (!video) return;
+      editingMessageId = messageId;
+      modalTitle.textContent = `Edit Video #${messageId}`;
+      saveVideoSubmitBtn.textContent = "Update Video";
+      document.getElementById("inputTitle").value = video.title || "";
+      document.getElementById("inputMsgId").value = video.messageId;
+      document.getElementById("inputDuration").value = video.duration || "";
+      document.getElementById("inputCategory").value = video.category || "Featured";
+      document.getElementById("inputThumb").value = video.thumbnail || "";
       addModal.classList.remove("hidden");
       document.getElementById("inputTitle").focus();
     }
 
     function closeModal() {
+      editingMessageId = null;
       addModal.classList.add("hidden");
       addVideoForm.reset();
+    }
+
+    function openDeleteModal(messageId) {
+      if (!isAdmin) return;
+      const video = videos.find((v) => v.messageId === messageId);
+      if (!video) return;
+      pendingDeleteId = messageId;
+      deleteModalText.textContent = `Delete "${video.title}" (ID #${messageId})?`;
+      deleteModal.classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add("hidden");
     }
 
     openAddBtn.addEventListener("click", openModal);
@@ -827,8 +1283,68 @@
       if (e.target === addModal) closeModal();
     });
 
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    confirmDeleteBtn.addEventListener("click", () => {
+      if (!isAdmin || pendingDeleteId === null) return;
+      const delId = pendingDeleteId;
+      videos = videos.filter((v) => v.messageId !== delId);
+      savedIds = savedIds.filter((id) => id !== delId);
+      delete unlocks[String(delId)];
+      saveJson(STORAGE_VIDEOS, videos);
+      saveJson(STORAGE_SAVED, savedIds);
+      saveJson(STORAGE_UNLOCKS, unlocks);
+      closeDeleteModal();
+      render();
+      showToast(`Deleted Video #${delId}`);
+    });
+
+    // Secret 5-tap on RELAX TIME logo to unlock Admin Mode
+    brandLogoTap.addEventListener("click", () => {
+      if (isAdmin) return;
+      logoTapCount += 1;
+      if (logoTapTimer) clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        pinInput.value = "";
+        pinModal.classList.remove("hidden");
+        setTimeout(() => pinInput.focus(), 60);
+      }
+    });
+
+    cancelPinBtn.addEventListener("click", () => pinModal.classList.add("hidden"));
+    pinModal.addEventListener("click", (e) => {
+      if (e.target === pinModal) pinModal.classList.add("hidden");
+    });
+
+    pinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        isAdmin = true;
+        saveJson(STORAGE_ADMIN, true);
+        pinModal.classList.add("hidden");
+        render();
+        showToast("Admin Mode Unlocked");
+      } else {
+        showToast("Wrong PIN");
+        pinInput.value = "";
+      }
+    });
+
+    lockAdminBtn.addEventListener("click", () => {
+      isAdmin = false;
+      saveJson(STORAGE_ADMIN, false);
+      activeTab = "home";
+      render();
+      showToast("Switched to User View");
+    });
+
     addVideoForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isAdmin) return;
       const title = document.getElementById("inputTitle").value.trim();
       const messageId = parseInt(document.getElementById("inputMsgId").value, 10);
       const duration = document.getElementById("inputDuration").value.trim();
@@ -837,6 +1353,28 @@
 
       if (!title || isNaN(messageId) || messageId <= 0) {
         showToast("Please enter a valid title and ID");
+        return;
+      }
+
+      if (editingMessageId !== null) {
+        const idx = videos.findIndex((v) => v.messageId === editingMessageId);
+        if (idx === -1) return;
+        if (messageId !== editingMessageId && videos.some((v) => v.messageId === messageId)) {
+          showToast(`Message ID #${messageId} already exists`);
+          return;
+        }
+        videos[idx] = {
+          ...videos[idx],
+          messageId,
+          title,
+          category,
+          duration,
+          thumbnail
+        };
+        saveJson(STORAGE_VIDEOS, videos);
+        closeModal();
+        render();
+        showToast(`Updated Video #${messageId}`);
         return;
       }
 
@@ -909,6 +1447,53 @@
       });
       if (needsRerender) renderGrid();
     }, 1000);
+
+    // Live thumbnail preview in Add/Edit modal
+    function updateThumbPreview() {
+      const url = inputThumb.value.trim();
+      thumbPreviewError.classList.add("hidden");
+      if (!url || !/^https?:\/\//i.test(url)) {
+        thumbPreviewWrap.classList.add("hidden");
+        return;
+      }
+      thumbPreviewWrap.classList.remove("hidden");
+      thumbPreviewWrap.classList.add("img-shimmer");
+      thumbPreviewImg.src = url;
+    }
+    inputThumb.addEventListener("input", updateThumbPreview);
+    thumbPreviewImg.addEventListener("load", () => {
+      thumbPreviewWrap.classList.remove("img-shimmer");
+      thumbPreviewError.classList.add("hidden");
+    });
+    thumbPreviewImg.addEventListener("error", () => {
+      thumbPreviewWrap.classList.add("hidden");
+      thumbPreviewError.classList.remove("hidden");
+    });
+
+    // Retry Ad modal listeners
+    retryCancelBtn.addEventListener("click", () => {
+      retryTargetId = null;
+      retryAdModal.classList.add("hidden");
+    });
+    retryNowBtn.addEventListener("click", () => {
+      const id = retryTargetId;
+      retryTargetId = null;
+      retryAdModal.classList.add("hidden");
+      if (id !== null) handleWatchButtonClick(id);
+    });
+
+    // Reset preview when modal closes
+    const _origOpenEdit = openEditModal;
+    openEditModal = function(messageId) {
+      _origOpenEdit(messageId);
+      updateThumbPreview();
+    };
+    const _origCloseModal = closeModal;
+    closeModal = function() {
+      _origCloseModal();
+      thumbPreviewWrap.classList.add("hidden");
+      thumbPreviewError.classList.add("hidden");
+    };
 
     // Initial Render
     render();
